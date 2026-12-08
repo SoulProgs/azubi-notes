@@ -2,9 +2,21 @@
 (async function () {
   const $ = id => document.getElementById(id);
   const err = t => { $('err').textContent = t || ''; };
-  if ('serviceWorker' in navigator) { try { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; } catch (e) { err('Service worker: ' + e.message); } }
+  // 0.41.1: eingebauter Browser (Telegram …) oder ohne Service Worker / Cache / IndexedDB -> Programm kann nicht aufs Gerät -> Text statt weißer Seite
+  if (window.DOOR_INAPP) return;
+  if (!('serviceWorker' in navigator) || !window.caches || !window.indexedDB) return window.doorFail('no storage');
+  try {
+    await navigator.serviceWorker.register('sw.js');
+    const ok = await Promise.race([navigator.serviceWorker.ready.then(() => 1), new Promise(r => setTimeout(() => r(0), 6000))]);
+    if (!ok) return window.doorFail('service worker');
+  } catch (e) { return window.doorFail('service worker: ' + e.message); }
   await new Promise(r => { const s = document.createElement('script'); s.src = 'channel.js'; s.onload = r; document.head.appendChild(s); });
-  const open = () => location.replace('app/index.html');
+  // Ohne steuernden Service Worker käme app/ aus dem Netz (dort liegt nur die Weiterleitung) -> einmal neu laden, sonst Text
+  const open = () => {
+    if (navigator.serviceWorker.controller) { sessionStorage.removeItem('an_rl'); return location.replace('app/index.html'); }
+    if (!sessionStorage.getItem('an_rl')) { sessionStorage.setItem('an_rl', '1'); return location.reload(); }
+    window.doorFail('service worker');
+  };
   // Kurzes Passwort statt langem Schlüssel: invite.json (öffentlich) = Schlüssel, mit dem Passwort verschlüsselt (PBKDF2 + AES-GCM).
   const isTok = k => /^(github_pat_|ghp_)/.test(k);
   async function unlock(pw) {
