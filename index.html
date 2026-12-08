@@ -34,7 +34,28 @@
   </div>
   <div id="load" hidden><p id="msg">Loading …</p><div class="bar"><i id="prog"></i></div></div>
   <div class="err" id="err"></div>
+  <noscript><p>Открой эту ссылку в Safari или Chrome.</p></noscript>
 </div>
+<script>
+// 0.41.1: Tür ist nie leer. Fehler -> Text. Eingebauter Browser (Telegram usw.) -> „Открой в Safari/Chrome“.
+(function () {
+  var ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var inApp = !!window.TelegramWebviewProxy || /Telegram|FBAN|FBAV|Instagram|Line\/|; wv\)/.test(ua) || (ios && !/Safari\//.test(ua));
+  var l = (navigator.language || 'ru').slice(0, 2);
+  var T = { de: ['Öffne diesen Link in ', ios ? 'Safari: ⋯ → „In Safari öffnen“' : 'Chrome: ⋮ → „Im Browser öffnen“', 'Etwas ist schiefgelaufen. Öffne den Link in '],
+    en: ['Open this link in ', ios ? 'Safari: ⋯ → “Open in Safari”' : 'Chrome: ⋮ → “Open in browser”', 'Something went wrong. Open the link in '] }[l]
+    || ['Открой эту ссылку в ', ios ? 'Safari: ⋯ → «Открыть в Safari»' : 'Chrome: ⋮ → «Открыть в браузере»', 'Что-то не так. Открой ссылку в '];
+  window.DOOR_INAPP = inApp;
+  window.doorFail = function (why) {
+    var e = document.getElementById('err'); if (!e) return;
+    document.getElementById('load').hidden = true;
+    e.innerHTML = '<b style="font-size:20px">' + (why ? T[2] : T[0]) + T[1] + '</b>' + (why ? '<br><small style="opacity:.6">' + String(why).slice(0, 120) + '</small>' : '');
+  };
+  window.addEventListener('error', function (ev) { doorFail(ev.message || 'error'); });
+  window.addEventListener('unhandledrejection', function (ev) { doorFail((ev.reason && ev.reason.message) || 'error'); });
+  if (inApp) doorFail('');
+})();
+</script>
 <script src="fflate.js"></script>
 <script src="door.js"></script>
 </body>
