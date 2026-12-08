@@ -1,13 +1,13 @@
 // Azubi Notes – Update-Kanal (EINE Einstellung). Wird von der „Tür“ und von der App (über ../channel.js) benutzt.
 // Programm liegt im privaten Repo CHANNEL.repo unter CHANNEL.dir: version.json, bundle.zip, changelog.json.
 // Schlüssel (fine-grained token des Nutzers) liegt nur in localStorage dieses iPads.
-window.CHANNEL = { owner: 'Master-Cheels', repo: 'azubi-notes-friend', dir: 'app', on: true };
+window.CHANNEL = { owner: 'Master-Cheels', repo: 'azubi-notes-friend', dir: 'app', ref: 'app', on: true };
 (function () {
   const C = window.CHANNEL, API = localStorage.getItem('an_api') || 'https://api.github.com'; // an_api nur zum Testen
   const key = () => localStorage.getItem('an_key') || '';
   const cur = () => localStorage.getItem('an_ver') || '';
   async function gh(path, raw) {
-    const r = await fetch(`${API}/repos/${C.owner}/${C.repo}/contents/${C.dir}/${path}?t=${Date.now()}`, {
+    const r = await fetch(`${API}/repos/${C.owner}/${C.repo}/contents/${C.dir}/${path}?ref=${C.ref || 'main'}&t=${Date.now()}`, {
       headers: { Authorization: 'Bearer ' + key(), Accept: raw ? 'application/vnd.github.raw' : 'application/vnd.github+json' }, cache: 'no-store'
     });
     if (r.status === 401 || r.status === 403 || r.status === 404) { const e = new Error('nokey'); e.status = r.status; throw e; }
