@@ -15,6 +15,7 @@
   }
   $('go').onclick = () => { const k = $('key').value.trim(); if (!k) return; AN.setKey(k); run(); };
   $('key').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
+  { const m = location.hash.match(/[#&]k=([\w-]+)/); if (m) { AN.setKey(m[1]); history.replaceState(null, '', location.pathname); } } // Einladungslink …/#k=KEY
   if (AN.cur() && await caches.has(localStorage.getItem('an_cache') || '-')) return open(); // schon installiert -> sofort öffnen (Update prüft die App selbst)
   if (AN.key()) run(); else $('ask').hidden = false;
 })();
