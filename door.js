@@ -30,6 +30,11 @@
   $('go').onclick = async () => { const k = $('key').value.trim(); if (!k) return; err(''); $('go').disabled = true; const ok = await useKey(k); $('go').disabled = false; if (ok) run(); };
   $('key').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
   { const m = location.hash.match(/[#&]k=([\w-]+)/); if (m) { history.replaceState(null, '', location.pathname); if (!(await useKey(decodeURIComponent(m[1])))) return; } } // Einladungslink …/#k=KEY
-  if (AN.cur() && await caches.has(localStorage.getItem('an_cache') || '-')) return open(); // schon installiert -> sofort öffnen (Update prüft die App selbst)
+  if (AN.cur() && await caches.has(localStorage.getItem('an_cache') || '-')) { // schon installiert: erst neue Version holen (sonst startet die alte), offline sofort öffnen
+    if (navigator.onLine === false) return open();
+    $('load').hidden = false;
+    await AN.check(p => { $('prog').style.width = Math.round(p * 100) + '%'; $('msg').textContent = 'Update … ' + Math.round(p * 100) + ' %'; });
+    return open();
+  }
   if (AN.key()) run(); else $('ask').hidden = false;
 })();
