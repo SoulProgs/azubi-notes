@@ -1,7 +1,7 @@
 // Azubi Notes – Update-Kanal (EINE Einstellung). Wird von der „Tür“ und von der App (über ../channel.js) benutzt.
 // Programm liegt im privaten Repo CHANNEL.repo unter CHANNEL.dir: version.json, bundle.zip, changelog.json.
 // Schlüssel (fine-grained token des Nutzers) liegt nur in localStorage dieses iPads.
-window.CHANNEL = { owner: 'Master-Cheels', repo: 'azubi-notes-friend', dir: 'app', ref: 'app', on: true };
+window.CHANNEL = { owner: 'SoulProgs', repo: 'azubi-notes-friend', dir: 'app', ref: 'app', on: true };
 (function () {
   const C = window.CHANNEL, API = localStorage.getItem('an_api') || 'https://api.github.com'; // an_api nur zum Testen
   const key = () => localStorage.getItem('an_key') || '';
