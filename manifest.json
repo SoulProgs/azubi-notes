@@ -1,0 +1,3 @@
+{ "name": "Azubi Notes", "short_name": "Azubi Notes", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any",
+  "background_color": "#1F5FD1", "theme_color": "#1F5FD1",
+  "icons": [ { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" } ] }
