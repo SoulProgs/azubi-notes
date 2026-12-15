@@ -9,7 +9,11 @@
 <meta name="apple-mobile-web-app-title" content="Azubi Notes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1F5FD1">
-<link rel="manifest" href="manifest.json">
+<script>
+// 0.73.2: Mit Einladungslink (#k=…) KEIN manifest: iPad/iPhone legt das Symbol dann mit genau dieser Adresse (samt #k) an.
+// Das Symbol hat eigenen Speicher (ohne Schlüssel) -> so findet es das Passwort selbst und fragt nicht.
+if (!/[#&]k=/.test(location.hash)) document.write('<link rel="manifest" href="manifest.json">');
+</script>
 <link rel="apple-touch-icon" href="icon-512.png">
 <style>
   html,body{margin:0;height:100%;background:#1c2230;color:#fff;font-family:-apple-system,system-ui,sans-serif}
