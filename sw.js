@@ -1,5 +1,5 @@
 // Tür-Service-Worker: ./app/* kommt aus dem Cache (vom privaten Repo geladen), die Tür selbst aus Netz/Cache.
-const DOOR = 'an-door-4';
+const DOOR = 'an-door-5';
 const DOOR_FILES = ['./', 'index.html', 'door.js', 'channel.js', 'fflate.js', 'manifest.json', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(DOOR).then(c => c.addAll(DOOR_FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('an-door-') && k !== DOOR).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
