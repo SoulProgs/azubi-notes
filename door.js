@@ -49,13 +49,18 @@
     const r = await AN.check(p => { $('prog').style.width = Math.round(p * 100) + '%'; $('msg').textContent = 'Loading … ' + Math.round(p * 100) + ' %'; });
     if (r === 'new') return done();                    // 0.41: erstes Laden -> einmal „Скачано на устройство“, dann öffnen
     if (r === 'same' || r === 'off') return open();
+    if (r === 'nokey' && pw && !run.again) { run.again = 1; localStorage.removeItem('an_key'); if (await useKey(pw)) return run(); return; } // 0.73.2: Schlüssel neu aus dem Link
     if (r === 'nokey') { localStorage.removeItem('an_key'); $('load').hidden = true; $('ask').hidden = false; err(AN.cur() ? 'Key not valid any more.' : 'This key does not work. Check it and try again.'); return; }
     if (AN.cur()) return open();                       // offline, aber Programm schon da
     $('load').hidden = true; $('ask').hidden = false; err('No internet. Try again when online.');
   }
   $('go').onclick = async () => { const k = $('key').value.trim(); if (!k) return; err(''); $('go').disabled = true; const ok = await useKey(k); $('go').disabled = false; if (ok) run(); };
   $('key').addEventListener('keydown', e => { if (e.key === 'Enter') $('go').click(); });
-  { const m = location.hash.match(/[#&]k=([\w-]+)/); if (m) { history.replaceState(null, '', location.pathname); if (!(await useKey(decodeURIComponent(m[1])))) return; } } // Einladungslink …/#k=KEY
+  // Einladungslink …/#k=PASSWORT. 0.73.2: #k bleibt in der Adresse (nicht mehr löschen): „На экран Домой“ auf iPad/iPhone speichert diese Adresse,
+  // und das Symbol hat eigenen Speicher ohne Schlüssel -> ohne #k fragte es nach dem Passwort. Schlüssel schon da -> #k nicht neu prüfen (geht auch offline).
+  const hk = (location.hash.match(/[#&]k=([^&]+)/) || [])[1];
+  const pw = hk ? decodeURIComponent(hk).trim() : '';
+  if (pw && !AN.key()) { if (!(await useKey(pw))) return; }
   // 0.41: schon auf dem Gerät -> sofort vom Gerät öffnen. Neue Versionen lädt die App selbst still nach (Glocke), nicht die Tür.
   if (AN.cur() && await caches.has(localStorage.getItem('an_cache') || '-')) return open();
   if (AN.key()) run(); else $('ask').hidden = false;
