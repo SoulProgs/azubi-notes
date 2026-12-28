@@ -16,14 +16,46 @@ window.CHANNEL = { owner: 'SoulProgs', repo: 'azubi-notes-friend', dir: 'app', r
   }
   async function remoteVersion() { const j = await (await gh('version.json', true)).json(); return j; }
   // Lädt bundle.zip, legt jede Datei in den Cache unter ./app/…, merkt sich die Version
+  // 27.12.2026: если стоит ровно прошлая версия, качается только patch.zip (изменённые файлы), остальное копируется из своего кэша.
+  // Любая неувязка (нет файла в кэше, ошибка сети, отпечатки не сходятся по списку) -> полный bundle.zip, как раньше.
+  async function installPatch(v, onProg) {
+    const oldName = localStorage.getItem('an_cache') || '';
+    if (!v.from || !v.patch || v.from !== cur() || !oldName || !await caches.has(oldName)) return false;
+    const man = await (await gh('files.json', true)).json();
+    if (!man || man.v !== v.version || man.from !== v.from || !man.f) return false;
+    const r = await gh('patch.zip', true);
+    const total = Number(r.headers.get('content-length')) || v.patch || 0, rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (onProg && total) onProg(Math.min(1, got / total)); }
+    const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+    const files = fflate.unzipSync(buf), base = appBase(), oldC = await caches.open(oldName);
+    const keep = [];
+    for (const k of Object.keys(man.f)) {
+      if (files[k]) continue;
+      const hit = await oldC.match(new URL(k, base).href, { ignoreSearch: true });
+      if (!hit) return false;
+      keep.push([k, hit]);
+    }
+    const cname = 'an-app-' + v.version; await caches.delete(cname); const cache = await caches.open(cname);
+    try {
+      await Promise.all(keep.map(([k, res]) => cache.put(new URL(k, base).href, res)));
+      await Promise.all(Object.entries(files).filter(([k]) => !k.endsWith('/') && man.f[k]).map(([k, d]) => cache.put(new URL(k, base).href, resp(k, d))));
+    } catch (e) { await caches.delete(cname); return false; }
+    localStorage.setItem('an_ver', v.version); localStorage.setItem('an_cache', cname);
+    for (const k of await caches.keys()) if (k.startsWith('an-app-') && k !== cname) await caches.delete(k);
+    return true;
+  }
+  const appBase = () => new URL('app/', location.href.replace(/app\/[^]*$/, '').replace(/[^/]*$/, ''));
+  const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', txt: 'text/plain' };
+  const resp = (k, d) => { const ext = k.split('.').pop().toLowerCase(); return new Response(d, { headers: { 'Content-Type': (T[ext] || 'application/octet-stream') + (/(html|js|css|json|txt)$/.test(ext) ? '; charset=utf-8' : '') } }); };
   async function install(v, onProg) {
+    try { if (await installPatch(v, onProg)) return; } catch (_) { /* не вышло -> полный пакет */ }
     const r = await gh('bundle.zip', true);
     const total = Number(r.headers.get('content-length')) || v.size || 0, rd = r.body.getReader(), parts = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (onProg && total) onProg(got / total); }
     const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
     const files = fflate.unzipSync(buf);
     const base = new URL('app/', location.href.replace(/app\/[^]*$/, '').replace(/[^/]*$/, ''));
-    const cname = 'an-app-' + v.version, cache = await caches.open(cname);
+    const cname = (localStorage.getItem('an_mode') === 'live' ? 'an-app-live-' : 'an-app-') + v.version, cache = await caches.open(cname);
     const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', txt: 'text/plain' };
     await Promise.all(Object.entries(files).filter(([k]) => !k.endsWith('/')).map(([k, d]) => {
       const ext = k.split('.').pop().toLowerCase();
