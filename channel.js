@@ -1,12 +1,15 @@
 // Azubi Notes – Update-Kanal (EINE Einstellung). Wird von der „Tür“ und von der App (über ../channel.js) benutzt.
 // Programm liegt im privaten Repo CHANNEL.repo unter CHANNEL.dir: version.json, bundle.zip, changelog.json.
 // Schlüssel (fine-grained token des Nutzers) liegt nur in localStorage dieses iPads.
-window.CHANNEL = { owner: 'SoulProgs', repo: 'azubi-notes-friend', dir: 'app', ref: 'app', on: true };
+window.CHANNEL = { owner: 'SoulProgs', repo: 'azubi-notes-friend', dir: 'app', ref: 'app', on: true, pub: true }; // 1.4 (его слова 28.12): открыто, без пароля: программа лежит рядом с дверью в pub/
 (function () {
   const C = window.CHANNEL, API = localStorage.getItem('an_api') || 'https://api.github.com'; // an_api nur zum Testen
   const key = () => localStorage.getItem('an_key') || '';
   const cur = () => localStorage.getItem('an_ver') || '';
+  // 1.4: открытый вход. Программа лежит рядом с дверью (публичный репо azubi-notes, папка pub/), ключ не нужен.
+  const pubBase = () => new URL('pub/', location.href.replace(/app\/[^]*$/, '').replace(/[^/]*$/, ''));
   async function gh(path, raw) {
+    if (C.pub) { const r = await fetch(new URL(path, pubBase()).href + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('http ' + r.status); return r; }
     const r = await fetch(`${API}/repos/${C.owner}/${C.repo}/contents/${C.dir}/${path}?ref=${C.ref || 'main'}&t=${Date.now()}`, {
       headers: { Authorization: 'Bearer ' + key(), Accept: raw ? 'application/vnd.github.raw' : 'application/vnd.github+json' }, cache: 'no-store'
     });
@@ -67,7 +70,7 @@ window.CHANNEL = { owner: 'SoulProgs', repo: 'azubi-notes-friend', dir: 'app', r
   // Prüfen + ggf. installieren. Ergebnis: 'same' | 'new' | 'nokey' | 'off' | 'offline'
   async function check(onProg) {
     if (!C.on) return 'off';
-    if (!key()) return 'nokey';
+    if (!C.pub && !key()) return 'nokey';
     try {
       const v = await remoteVersion();
       if (v.off) return 'off';                        // letzte Version: Updates aus
