@@ -1,0 +1,101 @@
+[
+ {
+  "version": "0.40.2",
+  "date": "2026-12-08",
+  "items": [
+   "Small fixes."
+  ]
+ },
+ {
+  "version": "0.40.1",
+  "date": "2026-12-08",
+  "items": [
+   "📲 When opened in the browser, the app offers to download itself to the device (computer, iPad, Android)."
+  ]
+ },
+ {
+  "version": "0.40.0",
+  "date": "2026-12-08",
+  "items": [
+   "🔔 Messages from SoulProgs arrive in the bell (also on the tablet)."
+  ]
+ },
+ {
+  "version": "0.39.7",
+  "date": "2026-12-08",
+  "items": [
+   "🔔 Bell for messages: start page, notebook and inside a note. It wiggles while there is something new."
+  ]
+ },
+ {
+  "version": "0.39.6",
+  "date": "2026-12-08",
+  "items": [
+   "🔑 Short password instead of the long key.",
+   "📴 One-time message: the app is installed and works without internet."
+  ]
+ },
+ {
+  "version": "0.39.0",
+  "date": "2026-12-08",
+  "items": [
+   "🌐 Three languages: Russian, English, German – switch at the top of the start page.",
+   "🗄 „Notes cloud“ is now „Cloud Store“ with its own icon.",
+   "🧹 Calmer start page: tiles show only their names, the date is in the pixel font."
+  ]
+ },
+ {
+  "version": "0.38.2",
+  "date": "2026-12-08",
+  "items": [
+   "🎀 The elastic band on each notebook shows where it came from: gold = made by you, light blue = imported by Claude, purple = from the notes cloud. Bright = in the Berichtsheft."
+  ]
+ },
+ {
+  "version": "0.38.1",
+  "date": "2026-12-08",
+  "items": [
+   "🎨 Pick your colour: ⚙ → Look → 8 ready palettes or “My color” (two sliders) – frames, shadows and backgrounds follow it.",
+   "✦ Pop-up menus and lists (fonts, sizes, colours, choosing a book) now in the Cozy style.",
+   "🗑 Trash as tiles, grouped by the day you deleted them.",
+   "🌙 No more bright white spots in Cozy (note cards, Today, preview, page panel, scrollbars).",
+   "✎ Now by SoulProgs."
+  ]
+ },
+ {
+  "version": "0.38.0",
+  "date": "2026-12-08",
+  "items": [
+   "✦ New look „Cozy“: dark wood, gold frames, notebooks with spirals, pixel headings. Switch back any time: ⚙ → Look → Classic.",
+   "☁ Notes cloud in two big halves: yours on the left, Maestro’s on the right."
+  ]
+ },
+ {
+  "version": "0.37.0",
+  "date": "2026-12-08",
+  "items": [
+   "🔍 Magnifier on the shelf: − shows every note as one coloured line, + shows them as books.",
+   "The calendar for moving a note is now dark and shows the coloured days like the Berichtsheft."
+  ]
+ },
+ {
+  "version": "0.36.0",
+  "date": "2026-12-08",
+  "items": [
+   "☁ Notes cloud: share notes with Maestro. Hold a note → ☁ Upload to cloud.",
+   "Open the „Notes cloud“ tile to see and download notes, into the shelf and day you choose.",
+   "Tap the date line of a note (KW · day · date) to move it: change KW, day or date, or pick it in the calendar. Past days get ↺ (added afterwards)."
+  ]
+ },
+ {
+  "version": "0.35.2",
+  "date": "2026-12-08",
+  "items": [
+   "First version for you – welcome!",
+   "Chest at the bottom right of a selection: tap it to see more options",
+   "Formulas: the ∑ button in the text bar (fractions, roots, powers)",
+   "Select several text boxes and change size or font for all at once",
+   "Messages: write to Maestro right here in the app"
+  ]
+ }
+]
