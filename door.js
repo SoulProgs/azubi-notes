@@ -93,7 +93,7 @@
     if (AN.cur() && await caches.has(localStorage.getItem('an_cache') || '-')) { await gate(); return open(); }
     run();
   }
-  if (pw && !AN.key()) { if (!(await useKey(pw))) return; }
+  if (pw && !AN.key() && !(window.CHANNEL && CHANNEL.pub)) { if (!(await useKey(pw))) return; }
   if (pw && !isTok(pw)) localStorage.setItem('an_pw', pw);
-  if (AN.key()) afterKey(pw); else $('ask').hidden = false;
+  if (AN.key() || (window.CHANNEL && CHANNEL.pub)) afterKey(pw); else $('ask').hidden = false; // 1.4: открытый вход без пароля
 })();
